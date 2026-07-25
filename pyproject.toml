@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cold-chain-monitor"
+version = "0.1.0"
+description = "Simulate refrigerated shipments and detect temperature excursions"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Cold Chain Monitor contributors" }]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+]
+
+[project.scripts]
+cold-chain = "cold_chain.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
