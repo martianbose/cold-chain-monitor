@@ -41,6 +41,16 @@ cold-chain serve
 Then open <http://127.0.0.1:8000/docs> for an interactive interface. The API
 stores readings in `cold_chain.db` by default.
 
+## Public deployment
+
+The included `render.yaml` can deploy the API as a public Render web service.
+After connecting this GitHub repository to Render, use **New → Blueprint** and
+select the repository. Render will build and start the service automatically.
+
+The free service is suitable for a portfolio demonstration, but its SQLite
+database is temporary and may reset when the service restarts. Use managed
+PostgreSQL or a paid persistent disk before storing important data.
+
 Run the tests:
 
 ```bash

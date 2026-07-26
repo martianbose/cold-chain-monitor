@@ -34,6 +34,11 @@ class ApiTests(unittest.TestCase):
     def test_health(self) -> None:
         self.assertEqual(self.client.get("/health").json(), {"status": "ok"})
 
+    def test_root_describes_service(self) -> None:
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["documentation"], "/docs")
+
     def test_ingest_list_and_report_excursion(self) -> None:
         for minute in range(6):
             self.add_reading(minute, 9.0)
@@ -67,4 +72,3 @@ class ApiTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

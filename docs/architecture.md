@@ -48,3 +48,14 @@ it later without changing the public endpoints.
 Later milestones can replace the simulator with MQTT-connected hardware and
 add a dashboard, alerting, authentication, time-series storage, and ML-based
 anomaly detection without rewriting the core domain model.
+
+## Deployment
+
+`render.yaml` defines a public Python web service with `/health` as its health
+check. Render supplies the public HTTPS address and runtime port. The process
+listens on all container interfaces so clients can reach it through Render's
+network.
+
+SQLite remains appropriate for a local prototype. The free hosted demo uses
+temporary storage, so a managed PostgreSQL database is the next step for
+durable, multi-instance operation.

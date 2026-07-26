@@ -66,6 +66,16 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@app.get("/")
+def root() -> dict[str, str]:
+    return {
+        "name": "Cold Chain Monitor API",
+        "status": "running",
+        "documentation": "/docs",
+        "health": "/health",
+    }
+
+
 @app.post(
     "/readings",
     response_model=ReadingOutput,
@@ -154,4 +164,3 @@ def shipment_compliance(
             for item in excursions
         ],
     )
-
