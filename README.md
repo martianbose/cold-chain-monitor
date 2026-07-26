@@ -15,19 +15,31 @@ of sensor readings into clear incidents that an operator can investigate.
 - Load readings from CSV
 - Detect sustained high or low temperature excursions
 - Summarize shipment compliance from the command line
+- Store readings persistently in SQLite
+- Submit and retrieve readings through a FastAPI web API
+- Explore the API interactively in a browser
 - Verify the core logic with automated tests
 
 ## Quick start
 
-Requires Python 3.11 or newer.
+Requires Python 3.10 or newer.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install -e .
+python -m pip install -e ".[test]"
 cold-chain simulate --scenario cooling-failure --minutes 30
 cold-chain analyze data/sample_readings.csv
 ```
+
+Start the API:
+
+```bash
+cold-chain serve
+```
+
+Then open <http://127.0.0.1:8000/docs> for an interactive interface. The API
+stores readings in `cold_chain.db` by default.
 
 Run the tests:
 
@@ -63,11 +75,9 @@ docs/               design and roadmap
 
 ## Roadmap
 
-1. SQLite persistence and a FastAPI ingestion API
-2. Live dashboard and historical charts
-3. Alerts, user accounts, and multi-shipment support
-4. Anomaly detection and predictive maintenance
-5. Containerized cloud deployment and device integration
+1. Live dashboard and historical charts
+2. Alerts, user accounts, and multi-shipment support
+3. Anomaly detection and predictive maintenance
+4. Containerized cloud deployment and device integration
 
 This is a portfolio-grade prototype, not a certified regulatory system.
-

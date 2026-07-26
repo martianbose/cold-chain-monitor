@@ -7,9 +7,13 @@ name = "cold-chain-monitor"
 version = "0.1.0"
 description = "Simulate refrigerated shipments and detect temperature excursions"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Cold Chain Monitor contributors" }]
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.30,<1",
+]
 classifiers = [
   "Programming Language :: Python :: 3",
   "License :: OSI Approved :: MIT License",
@@ -18,6 +22,8 @@ classifiers = [
 [project.scripts]
 cold-chain = "cold_chain.main:main"
 
+[project.optional-dependencies]
+test = ["httpx>=0.27,<1"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
-

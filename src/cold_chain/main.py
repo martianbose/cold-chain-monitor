@@ -1,7 +1,6 @@
 """Command-line interface for the cold-chain monitor."""
 
 import argparse
-from datetime import timedelta
 
 from .io import read_csv
 from .reports import compliance_summary
@@ -24,6 +23,10 @@ def build_parser() -> argparse.ArgumentParser:
     analyze_command = subcommands.add_parser("analyze", help="analyze a CSV file")
     analyze_command.add_argument("csv_file")
 
+    serve_command = subcommands.add_parser("serve", help="start the web API")
+    serve_command.add_argument("--host", default="127.0.0.1")
+    serve_command.add_argument("--port", type=int, default=8000)
+
     for command in (simulate_command, analyze_command):
         command.add_argument("--lower", type=float, default=2.0)
         command.add_argument("--upper", type=float, default=8.0)
@@ -33,6 +36,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     args = build_parser().parse_args()
+    if args.command == "serve":
+        import uvicorn
+
+        uvicorn.run("cold_chain.api:app", host=args.host, port=args.port)
+        return
+
     readings = (
         simulate(
             shipment_id=args.shipment_id,
@@ -54,4 +63,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

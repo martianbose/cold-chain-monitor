@@ -25,13 +25,26 @@ An excursion is a consecutive run of readings belonging to the same shipment
 and the same direction (high or low). Its elapsed time must meet the configured
 minimum duration. Values exactly on the lower or upper boundary are safe.
 
-## Next architecture milestone
+## Current API architecture
 
 ```text
-sensor simulator -> FastAPI -> SQLite/PostgreSQL -> rule engine -> dashboard
+sensor or API client -> FastAPI -> SQLite -> rule engine -> JSON response
 ```
 
-Later milestones can replace the simulator with MQTT-connected hardware and
-add alerting, authentication, time-series storage, and ML-based anomaly
-detection without rewriting the core domain model.
+SQLite provides simple local persistence while the repository class keeps
+storage concerns separate from the API and rule engine. PostgreSQL can replace
+it later without changing the public endpoints.
 
+## API endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/health` | Service health check |
+| `POST` | `/readings` | Store one sensor reading |
+| `GET` | `/shipments` | List known shipment identifiers |
+| `GET` | `/shipments/{id}/readings` | Retrieve a shipment timeline |
+| `GET` | `/shipments/{id}/compliance` | Detect sustained excursions |
+
+Later milestones can replace the simulator with MQTT-connected hardware and
+add a dashboard, alerting, authentication, time-series storage, and ML-based
+anomaly detection without rewriting the core domain model.
