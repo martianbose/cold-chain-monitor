@@ -37,7 +37,15 @@ class ApiTests(unittest.TestCase):
     def test_root_describes_service(self) -> None:
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["documentation"], "/docs")
+        self.assertIn("Cold Chain Control", response.text)
+
+    def test_demo_scenario_creates_shipment(self) -> None:
+        response = self.client.post("/demo/cooling-failure")
+        self.assertEqual(response.status_code, 201)
+        shipment_id = response.json()["shipment_id"]
+        report = self.client.get(f"/shipments/{shipment_id}/compliance").json()
+        self.assertFalse(report["compliant"])
+        self.assertEqual(report["reading_count"], 30)
 
     def test_ingest_list_and_report_excursion(self) -> None:
         for minute in range(6):

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Monitor refrigerated shipments and investigate temperature excursions.">
+    <title>Cold Chain Control</title>
+    <link rel="stylesheet" href="/assets/style.css">
+    <script src="/assets/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Cold Chain Control home">
+        <span class="brand-mark" aria-hidden="true">CC</span>
+        <span>
+          <strong>Cold Chain Control</strong>
+          <small>Refrigerated logistics</small>
+        </span>
+      </a>
+      <div class="service-state">
+        <span class="pulse" aria-hidden="true"></span>
+        <span>System online</span>
+        <a href="/docs">API docs</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Operations overview</p>
+          <h1>Protect every shipment.<br><span>See every exception.</span></h1>
+          <p class="hero-copy">
+            Monitor temperature-sensitive cargo, detect sustained excursions,
+            and investigate risk before a delivery is compromised.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button class="primary" id="new-reading-button">Add live reading</button>
+          <button class="secondary" id="refresh-button">Refresh data</button>
+        </div>
+      </section>
+
+      <section class="metrics" aria-label="Fleet metrics">
+        <article>
+          <span>Monitored shipments</span>
+          <strong id="shipment-count">—</strong>
+          <small>Recorded in this environment</small>
+        </article>
+        <article>
+          <span>Compliant</span>
+          <strong id="compliant-count">—</strong>
+          <small>Within configured limits</small>
+        </article>
+        <article class="risk-metric">
+          <span>At risk</span>
+          <strong id="risk-count">—</strong>
+          <small>Sustained excursions detected</small>
+        </article>
+        <article>
+          <span>Total readings</span>
+          <strong id="reading-count">—</strong>
+          <small>Sensor observations analyzed</small>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <article class="panel fleet-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Fleet</p>
+              <h2>Shipment status</h2>
+            </div>
+            <span id="last-updated">Waiting for data</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Shipment</th>
+                  <th>Readings</th>
+                  <th>Temperature</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="shipment-table">
+                <tr><td colspan="4" class="empty">Loading shipments…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <aside class="panel scenario-panel">
+          <p class="eyebrow">Demonstration lab</p>
+          <h2>Generate a scenario</h2>
+          <p>Create 30 minutes of realistic sensor data and watch the dashboard classify it.</p>
+          <div class="scenario-buttons">
+            <button data-scenario="normal">
+              <span class="scenario-icon safe">✓</span>
+              <span><strong>Normal transit</strong><small>Stable refrigeration</small></span>
+            </button>
+            <button data-scenario="door-open">
+              <span class="scenario-icon warning">↗</span>
+              <span><strong>Door left open</strong><small>Short heat exposure</small></span>
+            </button>
+            <button data-scenario="cooling-failure">
+              <span class="scenario-icon danger">!</span>
+              <span><strong>Cooling failure</strong><small>Progressive temperature rise</small></span>
+            </button>
+          </div>
+          <p class="feedback" id="scenario-feedback" role="status"></p>
+        </aside>
+      </section>
+
+      <section class="panel detail-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Shipment detail</p>
+            <h2 id="detail-title">Select a shipment</h2>
+          </div>
+          <span class="status-pill neutral" id="detail-status">No selection</span>
+        </div>
+        <div class="chart-shell">
+          <canvas id="temperature-chart" aria-label="Shipment temperature timeline"></canvas>
+          <div class="chart-empty" id="chart-empty">Choose a shipment to view its temperature timeline.</div>
+        </div>
+        <div class="detail-facts" id="detail-facts">
+          <div><span>Safe range</span><strong>2–8°C</strong></div>
+          <div><span>Minimum</span><strong>—</strong></div>
+          <div><span>Maximum</span><strong>—</strong></div>
+          <div><span>Excursions</span><strong>—</strong></div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="reading-dialog">
+      <form id="reading-form">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">Sensor ingestion</p>
+            <h2>Add a live reading</h2>
+          </div>
+          <button type="button" class="close-button" id="close-dialog" aria-label="Close">×</button>
+        </div>
+        <label>
+          Shipment ID
+          <input name="shipment_id" placeholder="SHP-001" required maxlength="100">
+        </label>
+        <label>
+          Temperature (°C)
+          <input name="temperature_c" type="number" min="-100" max="100" step="0.1" value="4.5" required>
+        </label>
+        <label>
+          Timestamp
+          <input name="timestamp" type="datetime-local" required>
+        </label>
+        <p class="feedback" id="form-feedback" role="status"></p>
+        <button class="primary submit-button" type="submit">Store reading</button>
+      </form>
+    </dialog>
+  </body>
+</html>
+

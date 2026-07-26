@@ -3,15 +3,18 @@
 import os
 import sqlite3
 from contextlib import asynccontextmanager
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Query, status
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .database import ReadingRepository
 from .models import TemperatureReading
 from .rules import detect_excursions
+from .simulator import simulate
 
 
 class ReadingInput(BaseModel):
@@ -59,6 +62,8 @@ app = FastAPI(
     description="Ingest refrigerated-shipment readings and evaluate compliance.",
     lifespan=lifespan,
 )
+web_directory = Path(__file__).with_name("web")
+app.mount("/assets", StaticFiles(directory=web_directory), name="assets")
 
 
 @app.get("/health")
@@ -66,13 +71,31 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.get("/")
-def root() -> dict[str, str]:
+@app.get("/", response_class=FileResponse)
+def root() -> FileResponse:
+    return FileResponse(web_directory / "index.html")
+
+
+@app.post("/demo/{scenario}", status_code=status.HTTP_201_CREATED)
+def create_demo(
+    scenario: str,
+    repository: ReadingRepository = Depends(default_repository),
+) -> dict[str, object]:
+    if scenario not in {"normal", "door-open", "cooling-failure"}:
+        raise HTTPException(status_code=422, detail="Unsupported demo scenario.")
+    identifier = datetime.now(timezone.utc).strftime("%H%M%S")
+    shipment_id = f"DEMO-{scenario.upper()}-{identifier}"
+    readings = simulate(
+        shipment_id=shipment_id,
+        minutes=30,
+        scenario=scenario,
+        start=datetime.now(timezone.utc).replace(second=0, microsecond=0),
+    )
+    repository.add_many(readings)
     return {
-        "name": "Cold Chain Monitor API",
-        "status": "running",
-        "documentation": "/docs",
-        "health": "/health",
+        "shipment_id": shipment_id,
+        "scenario": scenario,
+        "readings_created": len(readings),
     }
 
 
